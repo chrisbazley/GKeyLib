@@ -7,7 +7,7 @@ option(USE_FORTIFY "Enable Fortify memory-allocation checking" OFF)
 option(ENABLE_CLANG_TIDY "Run clang-tidy during compilation" OFF)
 option(WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
 
-FetchContent_Declare(CBUtil GIT_REPOSITORY https://github.com/chrisbazley/CBUtilLib.git GIT_TAG main)
+FetchContent_Declare(CBUtil GIT_REPOSITORY https://github.com/chrisbazley/CBUtilLib.git GIT_TAG 69d5b1e2c53c63c2054175c48a5beb4c264d8982)
 
 include(CTest)
 
@@ -53,9 +53,9 @@ if(CMAKE_C_COMPILER_ID STREQUAL "SDCC")
         "SHELL:--disable-warning 110" "SHELL:--disable-warning 126")
     if(BUILD_TESTING)
         # Use the dependency's compact assertions and simulator runtime.
-        add_compile_options("-Wp-include,${cbutil_SOURCE_DIR}/tests/sdcc/compat.h")
-        target_compile_options(CBUtil PRIVATE
-            "-Wp-include,${cbutil_SOURCE_DIR}/tests/sdcc/compat.h")
+        include_directories(BEFORE "${cbutil_SOURCE_DIR}/tests/sdcc")
+        target_include_directories(CBUtil BEFORE PRIVATE
+            "${cbutil_SOURCE_DIR}/tests/sdcc")
     endif()
 endif()
 
@@ -75,12 +75,6 @@ if(WARNINGS_AS_ERRORS AND CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
         add_compile_options(/WX)
     elseif(CMAKE_C_COMPILER_ID STREQUAL "SDCC")
         add_compile_options(--Werror)
-        if(USE_OPTIONAL)
-            find_package(Python3 3.8 REQUIRED COMPONENTS Interpreter)
-            set(CMAKE_C_COMPILER_LAUNCHER
-                "${Python3_EXECUTABLE}"
-                "${cbutil_SOURCE_DIR}/cmake/sdcc-diagnostics.py")
-        endif()
     else()
         add_compile_options(-Werror)
         if(USE_OPTIONAL)

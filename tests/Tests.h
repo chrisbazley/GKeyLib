@@ -20,8 +20,6 @@
 #ifndef Tests_h
 #define Tests_h
 
-#undef NDEBUG
-
 #include "MacroUtils.h"
 
 #ifdef FORTIFY
